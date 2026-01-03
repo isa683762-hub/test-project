@@ -1,0 +1,160 @@
+import pygame
+from sys import exit  
+
+pygame.init() 
+
+screen = pygame.display.set_mode((700,400))
+clock = pygame.time.Clock() 
+FPS = 60 
+
+# state 
+menu = 'park'
+yes = pygame.transform.scale(pygame.image.load('pixel/button.png'),(100,50))
+button = yes.get_rect(center=(365,145))
+yess = False
+
+# background --> 
+blue = pygame.transform.scale(pygame.image.load('pixel/blue.png'),(700,400))
+ground = pygame.transform.scale(pygame.image.load('pixel/ground.png'),(700,250))
+
+# character --> 
+character = pygame.transform.scale(pygame.image.load('pixel/sprite/character.png'), (200,200))
+Crect = character.get_rect(center=(100,300))
+Cfrect = character.get_rect(center=(100,300))
+icon =  pygame.transform.scale(pygame.image.load('pixel/spriteicon.png'), (100,100))
+
+mysteri = pygame.transform.scale(pygame.image.load('pixel/sprite/mysteri.png'), (200,200))
+Mrect = mysteri.get_rect(center=(600,300))
+face = pygame.transform.scale(pygame.image.load('pixel/faceicon.png'), (100,100))
+
+# message --> 
+textbox = pygame.transform.scale(pygame.image.load('pixel/textbox.png'), (300,100))
+text = pygame.font.Font(None,24)
+chat = ['hey you...!', 'would you like some adventure?','great!', 
+        'i hear there a remote village', 'somewhere in the greenvast forest',
+        'if you go there, i promsie', 'it will be a great experience', '.....'
+        ]
+snip = text.render('','true','black')
+counter = 0 
+speed = 3 
+active_msg = 0
+message = chat[active_msg]
+done = False
+show_chat = False
+chatsprite = False
+dontshow = False
+chat1 = text.render('sure why not?', 'true', 'black')
+after = False
+chatdone = False
+
+# forest 
+forest = pygame.transform.scale(pygame.image.load('pixel/forest.png'),(700,400))
+
+def main(): 
+    screen.blit(blue,(0,0))
+    screen.blit(ground,(0,150))
+
+def forestt():
+    screen.blit(forest,(0,0))
+
+def sprite(): 
+    screen.blit(character,Crect)
+    screen.blit(mysteri, Mrect)
+
+def chfr():
+    screen.blit(character,Cfrect)
+
+    # handdling key input
+    keys = pygame.key.get_pressed() 
+    if keys[pygame.K_a]:
+        Cfrect.x -= 5
+    if keys[pygame.K_d]:
+        Cfrect.x += 5
+
+def movement():
+    # handdling key input
+    keys = pygame.key.get_pressed() 
+    if keys[pygame.K_a]:
+        Crect.x -= 5
+    if keys[pygame.K_d]:
+        Crect.x += 5
+
+def msgs():
+    screen.blit(textbox,(225,50))
+    screen.blit(face,(130,45))
+    screen.blit(snip,(235,65))
+
+def cutscene(): 
+    global after
+    msgs()
+    if yess == True: 
+        screen.blit(yes,button)
+    if yess == False:
+        msgs()
+
+    # sprite chat
+    if chatsprite == True:
+        screen.blit(textbox,(155,200))
+        screen.blit(icon,(450,200))
+        screen.blit(chat1,(175,215))
+        after = True
+
+def collision(): 
+    global menu
+    if Crect.colliderect(Mrect):
+        menu = 'cutscene'
+
+def everything(): 
+    main() 
+    sprite() 
+    movement() 
+    collision()
+
+while True: 
+    dt = clock.tick(60)
+
+    if counter < speed * len(message):
+        counter += 1
+
+    elif counter >= speed * len(message):
+        done = True
+
+    for event in pygame.event.get(): 
+        if event.type == pygame.QUIT: 
+            exit() 
+
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            mouse_pos = event.pos 
+            if button.collidepoint(mouse_pos):
+                chatsprite = True  
+                yess = False
+
+        if event.type == pygame.KEYDOWN: 
+            if event.key == pygame.K_RETURN and done and active_msg < len(chat) - 1: 
+                if active_msg == 0:
+                    active_msg += 1
+                if after == True: 
+                    active_msg += 1 
+                    if active_msg == 7:
+                        menu = 'forest'
+                done = False
+                message = chat[active_msg]
+                counter = 0
+                if active_msg == 1:
+                    yess = True
+
+    snip = text.render(message[0:counter//speed], True, 'black')
+
+    if menu == 'park': 
+        everything()
+
+    elif menu == 'cutscene':
+        main()
+        cutscene()
+
+    elif menu == 'forest':
+        forestt()
+        chfr()
+        movement()
+    
+    pygame.display.flip()
